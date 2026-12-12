@@ -105,7 +105,7 @@ const TABS = {
   document.getElementById('lede').textContent = 'All 1,330 couplets of the Thirukkural with semantic search across Tamil, English and Hindi, a grounded LLM tutor that cites the couplets it uses, and spoken questions through Whisper. Open-source models on a laptop; every part is measured.';
   document.getElementById('src').href = D.repo;
   if (D.app) { const a = document.getElementById('app'); a.href = D.app; a.hidden = false; }
-  document.getElementById('foot').textContent = `Built by ${D.author}. English explanations: public-domain translation; Tamil commentary: மு. வரதராசனார்.`;
+  document.getElementById('foot').textContent = `Built together by S Harshni and Khushal Narsaria. English explanations: public-domain translation; Tamil commentary: மு. வரதராசனார்.`;
   const mainEl = document.getElementById('main'), nav = document.getElementById('tabs');
   const names = Object.keys(TABS), built = {};
   const slug = n => n.toLowerCase().replace(/\s+/g, '-');

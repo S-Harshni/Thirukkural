@@ -1,0 +1,31 @@
+{% macro couplet(k, prefs, chapter=None, highlight=False, compact=False) -%}
+<article class="kural{% if highlight %} is-highlight{% endif %}" id="kural-{{ k.no }}" data-kural="{{ k.no }}">
+  <header class="kural-head">
+    <a class="kural-no" href="{{ url_for('reader.kural', no=k.no) }}" aria-label="Couplet {{ k.no }}">{{ k.no }}</a>
+    {% if chapter %}<span class="kural-ch">{{ chapter.en }}</span>{% endif %}
+    {% if not compact %}
+    <button type="button" class="play" data-play-kural="{{ k.no }}" aria-label="Listen to couplet {{ k.no }}">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M8 5v14l11-7z"/><path class="i-stop" d="M7 7h10v10H7z"/></svg>
+    </button>
+    {% endif %}
+  </header>
+  <p class="couplet" lang="ta"><span class="line">{{ k.line1 }}</span><span class="line">{{ k.line2 }}</span></p>
+  {% if prefs.show_english and k.translation %}<p class="translation">{{ k.translation }}</p>{% endif %}
+  <div class="commentary" lang="ta">
+    <p><span class="by">{{ commentators[prefs.commentator].ta }}</span>{{ k.commentary(prefs.commentator) }}</p>
+  </div>
+  {% if not compact %}
+  <details class="more">
+    <summary>Other commentaries{% if prefs.show_english %} and English explanation{% endif %}</summary>
+    {% for key, c in commentators.items() if key != prefs.commentator and k.commentaries.get(key) %}
+      <p lang="ta"><span class="by">{{ c.ta }}</span>{{ k.commentaries[key] }}</p>
+    {% endfor %}
+    {% if k.explanation %}<p class="explanation"><span class="by">English explanation</span>{{ k.explanation }}</p>{% endif %}
+  </details>
+  {% endif %}
+</article>
+{%- endmacro %}
+
+{% macro field_error(errors, name) -%}
+{% if errors and errors.get(name) %}<p class="field-error" id="{{ name }}-error">{{ errors[name] }}</p>{% endif %}
+{%- endmacro %}
