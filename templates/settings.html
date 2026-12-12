@@ -1,10 +1,68 @@
 {% extends "base.html" %}
-
+{% block title %}Settings · Thirukkural{% endblock %}
 {% block content %}
-<section class="auth-page">
-  <div class="auth-card">
-    <h2>Settings</h2>
-    <p class="settings-note">Theme toggle is available in the profile menu.</p>
-  </div>
+<section class="page narrow">
+  <header class="page-head">
+    <p class="eyebrow">{% if current_user.is_authenticated %}Signed in as {{ current_user.email or current_user.phone }}{% else %}Saved in this browser session · <a href="{{ url_for('auth.signup') }}">create an account</a> to keep them{% endif %}</p>
+    <h1 class="display"><span class="display-en">Settings</span></h1>
+  </header>
+
+  <form class="card form" method="post" action="{{ url_for('account.settings') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <h2 class="section-title small">Reading</h2>
+    {% if current_user.is_authenticated %}
+    <div class="field">
+      <label for="name">Display name</label>
+      <input id="name" name="name" value="{{ current_user.name or '' }}" maxlength="120" autocomplete="name">
+    </div>
+    {% endif %}
+    <fieldset class="field">
+      <legend>Theme</legend>
+      <div class="segmented">
+        {% for t in themes %}<label><input type="radio" name="theme" value="{{ t }}" {% if prefs.theme == t %}checked{% endif %}><span>{{ t|capitalize }}</span></label>{% endfor %}
+      </div>
+    </fieldset>
+    <div class="field">
+      <label for="commentator">Commentary shown under each couplet</label>
+      <select id="commentator" name="commentator">
+        {% for key, c in commentators.items() %}<option value="{{ key }}" {% if key == prefs.commentator %}selected{% endif %}>{{ c.ta }} · {{ c.en }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="field check">
+      <input id="show_english" name="show_english" type="checkbox" {% if prefs.show_english %}checked{% endif %}>
+      <label for="show_english">Show the English translation</label>
+    </div>
+    <div class="field">
+      <label for="speech_rate">Narration speed</label>
+      <select id="speech_rate" name="speech_rate">
+        {% for r in rates %}<option value="{{ r }}" {% if (prefs.speech_rate - r)|abs < 0.01 %}selected{% endif %}>{{ r }}×</option>{% endfor %}
+      </select>
+    </div>
+    <button class="btn" type="submit">Save settings</button>
+  </form>
+
+  {% if current_user.is_authenticated %}
+  <form class="card form" id="security" method="post" action="{{ url_for('account.change_password') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <h2 class="section-title small">{{ 'Change password' if current_user.password_hash else 'Add a password' }}</h2>
+    {% if current_user.password_hash %}
+    <div class="field"><label for="current">Current password</label><input id="current" name="current" type="password" autocomplete="current-password" required></div>
+    {% endif %}
+    <div class="field"><label for="new">New password</label><input id="new" name="new" type="password" autocomplete="new-password" minlength="{{ min_password }}" required aria-describedby="new-help"><p class="help" id="new-help">At least {{ min_password }} characters.</p></div>
+    <div class="field"><label for="confirm-pw">Confirm new password</label><input id="confirm-pw" name="confirm" type="password" autocomplete="new-password" required></div>
+    <button class="btn btn-ghost" type="submit">Update password</button>
+  </form>
+
+  <form class="card form danger" id="danger" method="post" action="{{ url_for('account.delete_account') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <h2 class="section-title small">Delete account</h2>
+    <p class="help">This permanently deletes your account and saved settings.</p>
+    {% if current_user.password_hash %}
+    <div class="field"><label for="del-pw">Password</label><input id="del-pw" name="password" type="password" autocomplete="current-password" required></div>
+    {% endif %}
+    <div class="field"><label for="del-confirm">Type DELETE to confirm</label><input id="del-confirm" name="confirm" autocomplete="off" required pattern="DELETE"></div>
+    <button class="btn btn-danger" type="submit">Delete my account</button>
+  </form>
+  {% endif %}
 </section>
 {% endblock %}

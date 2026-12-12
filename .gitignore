@@ -4,11 +4,15 @@ __pycache__/
 .env
 .venv/
 venv/
+.venv-ai/
+.venv-conda/
+instance/
 app.db
 static/audio/
-.venv-ai/
 out/
 .pytest_cache/
 .ruff_cache/
 .claude/
 formula.txt
+node_modules/
+test-results/

@@ -1,12 +1,25 @@
 name: tests
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
 jobs:
   test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
-        with: { python-version: "3.12" }
-      - run: pip install numpy httpx pytest ruff
-      - run: ruff check kuralai eval tests ask.py
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt pytest ruff
+      - run: ruff check .
       - run: pytest -q
+      - name: App boots in production mode
+        env:
+          APP_ENV: production
+          SECRET_KEY: ci-only-secret
+          INSTANCE_DIR: /tmp/kural
+        run: |
+          python -m flask --app app init-db
+          python -c "from app import app; c = app.test_client(); assert c.get('/healthz').status_code == 200; assert c.get('/chapter/1').status_code == 200"

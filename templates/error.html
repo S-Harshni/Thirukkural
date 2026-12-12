@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} · Thirukkural{% endblock %}
+{% block content %}
+<section class="page narrow center">
+  <p class="eyebrow">Error {{ code }}</p>
+  <h1 class="display">{{ title }}</h1>
+  <p class="lede">{{ message }}</p>
+  <p><a class="btn" href="{{ url_for('reader.index') }}">Back to the book</a></p>
+</section>
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% from "_macros.html" import couplet with context %}
+{% block title %}{{ chapter.no }}. {{ chapter.ta }} · {{ chapter.en }} · Thirukkural{% endblock %}
+{% block description %}Chapter {{ chapter.no }} of the Thirukkural, {{ chapter.en }}: couplets {{ chapter.start }} to {{ chapter.end }} with Tamil commentary and English translation.{% endblock %}
+{% block content %}
+<div class="reader">
+  <section class="reader-main">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <a href="{{ url_for('reader.paal', no=paal.no) }}"><span lang="ta">{{ paal.ta }}</span></a>
+      <span aria-hidden="true">/</span><span lang="ta">{{ iyal.ta }}</span>
+    </nav>
+    <header class="chapter-head">
+      <p class="eyebrow">Chapter {{ chapter.no }} of {{ total }} · couplets {{ chapter.start }}–{{ chapter.end }}</p>
+      <h1 class="display"><span lang="ta" class="display-ta">{{ chapter.ta }}</span><span class="display-en">{{ chapter.en }}</span></h1>
+      <div class="chapter-tools">
+        <button type="button" class="btn" data-play-chapter="{{ chapter.no }}">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg> Listen to the chapter
+        </button>
+        <label class="select-inline">
+          <span>Commentary</span>
+          <select id="commentator" name="commentator">
+            {% for key, c in commentators.items() %}<option value="{{ key }}" {% if key == prefs.commentator %}selected{% endif %}>{{ c.ta }} · {{ c.en }}</option>{% endfor %}
+          </select>
+        </label>
+      </div>
+      <progress class="progress" value="{{ chapter.no }}" max="{{ total }}" aria-label="Chapter {{ chapter.no }} of {{ total }}"></progress>
+    </header>
+
+    <div class="kurals">
+      {% for k in chapter.kurals %}{{ couplet(k, prefs, highlight=(k.no == highlight)) }}{% endfor %}
+    </div>
+
+    <nav class="pager" aria-label="Chapters">
+      {% if prev %}<a class="pager-link" href="{{ url_for('reader.chapter', no=prev.no) }}" rel="prev"><small>Previous · {{ prev.no }}</small><span lang="ta">{{ prev.ta }}</span></a>{% else %}<span></span>{% endif %}
+      {% if next %}<a class="pager-link next" href="{{ url_for('reader.chapter', no=next.no) }}" rel="next"><small>Next · {{ next.no }}</small><span lang="ta">{{ next.ta }}</span></a>{% endif %}
+    </nav>
+  </section>
+
+  <aside class="player" id="player" aria-label="Narration" data-state="idle">
+    <div class="player-inner">
+      <div class="player-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="player-text">
+        <p class="player-status" id="player-status" aria-live="polite">Ready to narrate</p>
+        <p class="player-word" id="player-word" lang="ta" aria-hidden="true">—</p>
+      </div>
+      <button type="button" class="icon-btn" id="player-stop" aria-label="Stop narration" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v10H7z"/></svg>
+      </button>
+    </div>
+    <p class="player-hint">Press <kbd>←</kbd> <kbd>→</kbd> for chapters. Narration: Google Text-to-Speech (Tamil).</p>
+  </aside>
+</div>
+{% endblock %}
+{% block scripts %}
+<script id="page-data" type="application/json">{{ {"chapter": chapter.no, "prev": url_for('reader.chapter', no=prev.no) if prev else None, "next": url_for('reader.chapter', no=next.no) if next else None, "highlight": highlight} | tojson }}</script>
+<script src="{{ url_for('static', filename='js/reader.js') }}" defer></script>
+{% endblock %}
