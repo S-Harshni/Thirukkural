@@ -278,3 +278,10 @@ def test_db_unused_by_reader(client, app):
     with app.app_context():
         db.drop_all()
     assert client.get("/chapter/7").status_code == 200
+
+
+def test_tamil_text_has_no_unassigned_codepoints(app):
+    import unicodedata
+    lib = app.extensions["library"]
+    bad = [k.no for k in lib.kurals.values() for ch in k.text if "஀" <= ch <= "௿" and unicodedata.name(ch, None) is None]
+    assert bad == []
