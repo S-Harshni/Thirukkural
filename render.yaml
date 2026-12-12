@@ -1,0 +1,32 @@
+# Render Blueprint. Free web service; the reader, narration and search need no database.
+# Accounts use SQLite by default. On the free plan the filesystem is ephemeral, so either
+#   - set DATABASE_URL to a managed Postgres (for example a free Neon or Supabase database), or
+#   - switch to a paid plan and uncomment the disk below (SQLite and the audio cache then survive deploys).
+services:
+  - type: web
+    name: thirukkural
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: ./start.sh
+    healthCheckPath: /healthz
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: APP_ENV
+        value: production
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false          # optional; leave empty for SQLite
+      - key: GOOGLE_CLIENT_ID
+        sync: false          # optional
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false          # optional
+      - key: LLM_URL
+        sync: false          # optional Ollama /api/chat endpoint for the live tutor
+    # disk:
+    #   name: data
+    #   mountPath: /var/data
+    #   sizeGB: 1
+    # with the disk, also set INSTANCE_DIR=/var/data
