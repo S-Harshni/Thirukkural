@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}{{ paal.ta }} · {{ paal.en }} · Thirukkural{% endblock %}
+{% block content %}
+<section class="page">
+  <nav class="tabs" aria-label="Books">
+    {% for p in paals %}<a href="{{ url_for('reader.paal', no=p.no) }}" {% if p.no == paal.no %}aria-current="page"{% endif %}><span lang="ta">{{ p.ta }}</span><small>{{ p.en }}</small></a>{% endfor %}
+  </nav>
+  <header class="page-head">
+    <p class="eyebrow">Book {{ paal.no }} · chapters {{ paal.first }}–{{ paal.last }}</p>
+    <h1 class="display"><span lang="ta" class="display-ta">{{ paal.ta }}</span><span class="display-en">{{ paal.en }}</span></h1>
+  </header>
+  {% for iyal in paal.iyals %}
+  <section class="iyal" aria-labelledby="iyal-{{ iyal.no }}">
+    <h2 id="iyal-{{ iyal.no }}" class="iyal-title"><span lang="ta">{{ iyal.ta }}</span> <small>{{ iyal.en }}</small></h2>
+    <ol class="chapter-grid">
+      {% for c in iyal.chapters %}
+      <li><a class="chapter-card" href="{{ url_for('reader.chapter', no=c.no) }}">
+        <span class="ch-no">{{ c.no }}</span>
+        <span class="ch-ta" lang="ta">{{ c.ta }}</span>
+        <span class="ch-en">{{ c.en }}</span>
+        <span class="ch-range">{{ c.start }}–{{ c.end }}</span>
+      </a></li>
+      {% endfor %}
+    </ol>
+  </section>
+  {% endfor %}
+</section>
+{% endblock %}

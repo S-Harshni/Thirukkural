@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% from "_macros.html" import couplet with context %}
+{% block content %}
+<section class="hero">
+  <div class="hero-copy">
+    <p class="eyebrow">Thiruvalluvar · 1,330 couplets</p>
+    <h1 class="display"><span lang="ta" class="display-ta">திருக்குறள்</span><span class="display-en">The book of virtue, wealth and love</span></h1>
+    <p class="lede">Read every couplet with six classical and modern Tamil commentaries and an English translation, listen to it in Tamil with word-by-word highlighting, and ask questions in English, Tamil or Hindi.</p>
+    <div class="cta-row">
+      <a class="btn" href="{{ url_for('reader.chapter', no=1) }}">Start reading</a>
+      <a class="btn btn-ghost" href="{{ url_for('ask.ask') }}">Ask the Kural</a>
+    </div>
+  </div>
+  <div class="hero-leaf">
+    <p class="eyebrow">Couplet of the day · {{ today.strftime('%d %b') }}</p>
+    {{ couplet(daily, prefs, chapter=daily_chapter, compact=True) }}
+    <a class="link-arrow" href="{{ url_for('reader.kural', no=daily.no) }}">Read it in its chapter</a>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="books-h">
+  <h2 id="books-h" class="section-title">Three books</h2>
+  <div class="bento">
+    {% set blurbs = ['Domestic and ascetic virtue: love, hospitality, gratitude, truthfulness, the renunciation of desire.', 'Kingship, ministers, friendship, learning, and the conduct of public and economic life.', 'Love in two stages, before and after marriage, told through the voices of the lovers.'] %}
+    {% for p in paals %}
+    <a class="tile tile-book tile-{{ loop.index }}" href="{{ url_for('reader.paal', no=p.no) }}">
+      <span class="tile-kicker">Book {{ p.no }} · {{ p.translit }}</span>
+      <span class="tile-ta" lang="ta">{{ p.ta }}</span>
+      <span class="tile-en">{{ p.en }}</span>
+      <span class="tile-body">{{ blurbs[loop.index0] }}</span>
+      <span class="tile-meta">{{ p.chapters|length }} chapters · {{ p.kural_count }} couplets</span>
+    </a>
+    {% endfor %}
+    <div class="tile tile-stats" aria-label="The book in numbers">
+      <dl>
+        <div><dt>Couplets</dt><dd>{{ '{:,}'.format(stats.kurals) }}</dd></div>
+        <div><dt>Chapters</dt><dd>{{ stats.chapters }}</dd></div>
+        <div><dt>Sections (இயல்)</dt><dd>{{ stats.iyals }}</dd></div>
+        <div><dt>Commentaries</dt><dd>{{ stats.commentaries }}</dd></div>
+      </dl>
+    </div>
+    <form class="tile tile-ask" action="{{ url_for('ask.ask') }}" method="get">
+      <label for="home-ask" class="tile-kicker">Ask the Kural</label>
+      <p class="tile-body">Search by meaning or keyword, and get an answer that cites the couplets it used.</p>
+      <div class="input-row">
+        <input id="home-ask" name="q" type="search" placeholder="What does Valluvar say about friendship?" maxlength="300">
+        <button class="btn" type="submit">Ask</button>
+      </div>
+    </form>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field_error %}
+{% block title %}Create an account · Thirukkural{% endblock %}
+{% block content %}
+<section class="page auth">
+  <div class="card form">
+    <h1 class="display small"><span class="display-en">Create an account</span></h1>
+    <form method="post" action="{{ url_for('auth.signup') }}" novalidate>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="field"><label for="name">Name <small>(optional)</small></label><input id="name" name="name" value="{{ form.name }}" autocomplete="name" maxlength="120"></div>
+      <div class="field{% if errors.email %} invalid{% endif %}"><label for="email">Email</label><input id="email" name="email" type="email" value="{{ form.email }}" autocomplete="email" required {% if errors.email %}aria-invalid="true" aria-describedby="email-error"{% endif %}>{{ field_error(errors, 'email') }}</div>
+      <div class="field{% if errors.password %} invalid{% endif %}"><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="new-password" minlength="{{ min_password }}" required aria-describedby="{{ 'password-error' if errors.password else 'pw-help' }}"><p class="help" id="pw-help">At least {{ min_password }} characters.</p>{{ field_error(errors, 'password') }}</div>
+      <div class="field{% if errors.confirm %} invalid{% endif %}"><label for="confirm">Confirm password</label><input id="confirm" name="confirm" type="password" autocomplete="new-password" required {% if errors.confirm %}aria-invalid="true" aria-describedby="confirm-error"{% endif %}>{{ field_error(errors, 'confirm') }}</div>
+      <button class="btn block" type="submit">Create account</button>
+    </form>
+    {% if google_enabled %}<p class="divider"><span>or</span></p><a class="btn btn-ghost block" href="{{ url_for('auth.google_login') }}">Continue with Google</a>{% endif %}
+    <p class="help center">Already have an account? <a href="{{ url_for('auth.login') }}">Sign in</a></p>
+  </div>
+</section>
+{% endblock %}

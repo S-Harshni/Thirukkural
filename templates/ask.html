@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% from "_macros.html" import couplet with context %}
+{% block title %}{% if q %}{{ q }} · {% endif %}Ask the Kural · Thirukkural{% endblock %}
+{% block content %}
+<section class="page">
+  <header class="page-head">
+    <p class="eyebrow">Thirukkural AI</p>
+    <h1 class="display"><span class="display-en">Ask the Kural</span></h1>
+    <p class="lede">Search all 1,330 couplets and get an answer grounded in the couplets it cites. Ask in English, Tamil or Hindi.</p>
+    <ul class="status" aria-label="What is available on this server">
+      <li class="on">Keyword search (BM25)</li>
+      <li class="{{ 'on' if status.semantic else 'off' }}">Semantic search {{ 'on' if status.semantic else 'off' }}</li>
+      <li class="{{ 'on' if status.tutor_live else 'off' }}">{% if status.tutor_live %}Live tutor · {{ status.model }}{% else %}Live tutor off · recorded answers{% endif %}</li>
+      <li class="on">Tamil answers (verbatim commentary)</li>
+    </ul>
+  </header>
+
+  <form class="ask-form" action="{{ url_for('ask.ask') }}" method="get" data-loading-form>
+    <label for="ask-q" class="sr-only">Your question or search words</label>
+    <div class="input-row big">
+      <input id="ask-q" name="q" type="search" value="{{ q }}" placeholder="What does Valluvar say about anger?" maxlength="300" required autofocus>
+      <button class="btn" type="submit"><span class="when-idle">Ask</span><span class="when-busy" aria-hidden="true">Thinking…</span></button>
+    </div>
+    <div class="ask-options">
+      <label class="select-inline"><span>Search</span>
+        <select name="method">{% for key, label in methods.items() %}<option value="{{ key }}" {% if key == method %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+      </label>
+      <label class="select-inline"><span>Answer in</span>
+        <select name="lang">
+          {% for key, label in [('auto', 'Same as question'), ('en', 'English'), ('ta', 'Tamil'), ('hi', 'Hindi')] %}<option value="{{ key }}" {% if key == lang %}selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+      </label>
+    </div>
+  </form>
+
+  {% if not q %}
+  <section class="section" aria-labelledby="try-h">
+    <h2 id="try-h" class="section-title small">Try a question from the evaluation set</h2>
+    <ul class="chips">
+      {% for e in examples %}<li><a href="{{ url_for('ask.ask', q=e.q) }}" {% if e.lang == 'hi' %}lang="hi"{% endif %}>{{ e.q }}</a></li>{% endfor %}
+      <li><a href="{{ url_for('ask.ask', q='நட்பு') }}" lang="ta">நட்பு</a></li>
+      <li><a href="{{ url_for('ask.ask', q='patience') }}">patience</a></li>
+    </ul>
+  </section>
+  {% else %}
+  <div class="ask-results">
+    <section class="answer-card mode-{{ tutor.mode }}" aria-labelledby="answer-h">
+      <header>
+        <h2 id="answer-h" class="section-title small">Answer</h2>
+        {% if tutor.mode == 'live' %}<span class="badge badge-live">Live · {{ tutor.model }}</span>
+        {% elif tutor.mode == 'verbatim' %}<span class="badge">Classical commentary · verbatim</span>
+        {% elif tutor.mode == 'recorded' %}<span class="badge badge-recorded">Recorded answer · not generated for your question</span>{% endif %}
+      </header>
+      {% if tutor.note %}<p class="note">{{ tutor.note }}</p>{% endif %}
+      {% if tutor.mode == 'recorded' %}<p class="recorded-q">Recorded question: <q {% if tutor.lang == 'hi' %}lang="hi"{% endif %}>{{ tutor.recorded_question }}</q></p>{% endif %}
+      {% if tutor.answer %}
+        <p class="answer-text" {% if tutor.lang in ('ta', 'hi') %}lang="{{ tutor.lang }}"{% endif %}>{{ tutor.answer }}</p>
+        {% if tutor.declined %}<p class="note">The tutor declined: the question is not about the Thirukkural, or the couplets it found do not answer it.</p>{% endif %}
+        {% if cited %}<p class="cites">Cites {% for k in cited %}<a href="{{ url_for('reader.kural', no=k.no) }}">Kural {{ k.no }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</p>{% endif %}
+      {% elif tutor.mode == 'none' %}
+        <p class="note">No answer for this question. The search results below may still help.</p>
+      {% endif %}
+    </section>
+
+    <section aria-labelledby="results-h">
+      <h2 id="results-h" class="section-title small">{{ results|length }} matching couplet{{ '' if results|length == 1 else 's' }} <small>· {{ methods.get(method, method) }}</small></h2>
+      {% if not results %}
+        <p class="empty">No couplet contains these words.{% if not status.semantic %} Keyword search matches words, not meaning, so Hindi questions rarely match; the semantic model (off on this server) bridges languages.{% endif %} Try a single English or Tamil word such as <a href="{{ url_for('ask.ask', q='friendship') }}">friendship</a> or <a href="{{ url_for('ask.ask', q='கல்வி') }}" lang="ta">கல்வி</a>.</p>
+      {% endif %}
+      <div class="kurals compact">
+        {% for k in results %}{{ couplet(k, prefs, chapter=library.chapter_of(k.no), compact=True) }}{% endfor %}
+      </div>
+    </section>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}
