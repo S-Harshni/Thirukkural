@@ -186,4 +186,4 @@ The `docs/` folder is served by GitHub Pages from `main`.
 - Models: `intfloat/multilingual-e5-small`, Qwen2.5 3B and Llama 3.2 3B through Ollama, Whisper via faster-whisper.
 - Fonts: Noto Serif Tamil, Mukta Malar, Cormorant Garamond and Inter (Google Fonts, OFL).
 
-Built together by S Harshni and Khushal Narsaria. MIT licence.
+Built by S Harshni. MIT licence.
